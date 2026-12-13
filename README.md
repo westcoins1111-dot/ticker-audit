@@ -19,7 +19,7 @@ A treasury CSV says “USDC” three times. One token is Circle’s native Solan
 
 The scope is native USDC on Solana mainnet. The evidence determines the next action. Missing mints trigger a source request. Valid addresses trigger registry and finalized account checks. Verified mint accounts trigger exact-address quotes. Another mint without a CoinGecko contract quote triggers a secondary GeckoTerminal lookup. A response from the bookkeeper resumes only the held line. Registered prices older than 15 minutes at the observation time require review. The agent reads public data and cannot sign transactions.
 
-The model writes a candidate correction from the verified decisions. The renderer selects a supported clause for each decision using lexical overlap with the candidate. This constrains the wording and keeps the model away from valuation, identity and arithmetic. The default example contains labeled, recorded Qwen2.5-1.5B drafts. **Draft with on-device AI** runs LaMini-Flan-T5-77M on the current case in a browser worker. Its first use downloads about 95 MB of model weights plus the runtime. If the writer is unavailable, the evidence-backed findings remain accessible. The model receives decision instructions only. Labels, balances and addresses are not sent to a hosted model.
+The model writes a candidate correction from the verified decisions. The renderer selects a supported clause for each decision using lexical overlap with the candidate. This constrains the wording and keeps the model away from valuation, identity and arithmetic. The default example contains labeled, recorded Qwen2.5-1.5B drafts. **Draft with on-device AI** runs flan-t5-small on the current case in a browser worker. Its first use downloads about 95 MB of model weights plus the runtime. If the writer is unavailable, the evidence-backed findings remain accessible. The model receives decision instructions only. Labels, balances and addresses are not sent to a hosted model.
 
 ## How CoinGecko API is used
 
@@ -37,4 +37,4 @@ For fresh CLI model inference, start Ollama, run `ollama pull qwen2.5:1.5b`, the
 
 Built in December 2026 as a separate entry in the CoinGecko Long Tail AI Agents track. The example uses public observations and fictional report lines. The application has no connection to the tokens’ issuers.
 
-[CoinGecko API](https://www.coingecko.com/en/api) · [Circle’s native mint registry](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Solana RPC](https://solana.com/docs/rpc/http/getmultipleaccounts) · [Browser writer](https://huggingface.co/Xenova/LaMini-Flan-T5-77M)
+[CoinGecko API](https://www.coingecko.com/en/api) · [Circle’s native mint registry](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Solana RPC](https://solana.com/docs/rpc/http/getmultipleaccounts) · [Browser writer](https://huggingface.co/Xenova/flan-t5-small)
