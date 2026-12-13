@@ -1,0 +1,41 @@
+{
+  "observedAt": "2026-12-13T22:57:41.598Z",
+  "sources": {
+    "search": "https://api.jup.ag/tokens/v2/search?query=USDC",
+    "coin": "https://api.coingecko.com/api/v3/coins/usd-coin?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false",
+    "circle": "https://developers.circle.com/stablecoins/usdc-contract-addresses",
+    "rpc": "https://solana-rpc.publicnode.com"
+  },
+  "rpcSlot": 481183594,
+  "coinGeckoUsdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "distinctExactSymbolMatches": 14,
+  "mints": [
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "type": "mint",
+      "decimals": 6,
+      "coinGeckoQuote": {
+        "usd": 0.999681,
+        "last_updated_at": 1797202590
+      },
+      "quoteSource": "https://api.coingecko.com/api/v3/simple/token_price/solana?contract_addresses=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&vs_currencies=usd&include_last_updated_at=true"
+    },
+    {
+      "mint": "BnvJfp1GktXoGDUzt6Egej3BXfJ3etNbiaGXSX3zpump",
+      "symbol": "USDC",
+      "name": "UpSideDownClanker",
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "type": "mint",
+      "decimals": 6,
+      "coinGeckoQuote": null,
+      "quoteSource": "https://api.coingecko.com/api/v3/simple/token_price/solana?contract_addresses=BnvJfp1GktXoGDUzt6Egej3BXfJ3etNbiaGXSX3zpump&vs_currencies=usd&include_last_updated_at=true",
+      "dexObservation": {
+        "usd": 0.00000402901007,
+        "source": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/BnvJfp1GktXoGDUzt6Egej3BXfJ3etNbiaGXSX3zpump"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "original": {
+    "model": "qwen2.5:1.5b",
+    "text": "Keep the verified native USDC in the subtotal at its CoinGecko price. Remove the different mint from the native USDC subtotal. Request the missing Solana mint address from the source record, then recheck the line.",
+    "generatedAt": "2026-12-13T23:20:14.090Z"
+  },
+  "resolved": {
+    "model": "qwen2.5:1.5b",
+    "text": "Keep the verified native USDC in the subtotal at its CoinGecko price. Remove the different mint from the native USDC subtotal.",
+    "generatedAt": "2026-12-13T23:20:14.907Z"
+  }
+}
