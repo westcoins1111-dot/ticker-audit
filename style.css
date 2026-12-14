@@ -5,3 +5,7 @@
 .correction-receipt { padding: 14px 16px; margin: 16px 0; background: #eef6f5; border-left: 3px solid #39756a; }
 .correction-receipt h3, .correction-receipt p { margin: 5px 0; }
 .correction-receipt small { color: #415b67; }
+.heading a, #scorecard a { color: var(--blue); text-underline-offset: 3px; }
+#scorecard th[scope=row] { color: var(--ink); background: white; font: 650 13px var(--sans); }
+#scorecard .score-source { margin-top: 15px; font-size: 13px; }
+#scorecard td:last-child { max-width: 44ch; overflow-wrap: anywhere; }

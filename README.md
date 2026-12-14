@@ -6,6 +6,8 @@ A treasury CSV says “USDC” three times. One token is Circle’s native Solan
 
 ## Try the case
 
+The [five-case decision scorecard](https://westcoins1111-dot.github.io/ticker-audit/#scorecard) runs the production decision engine against the archived native and alternate mints, the sample row without an address, a simulated expired price, and a simulated dual-RPC outage. Each case checks both the decision and its contribution to the subtotal. It measures reproducibility on these inputs. It does not estimate field accuracy.
+
 1. Open the reviewer. The recorded case has one included balance, one excluded mint and one source request. Its native USDC subtotal is **$9,996.81**.
 2. Select **Imported allocation**. The alternate mint’s indicative DEX value is about **$0.04** for the illustrative 10,000 tokens. Expand **Evidence and agent actions** for source URLs.
 3. Select **Unlabeled deposit**. Choose **Use sample reply** and **Recheck line**. The correction receipt records the original and supplied mint, decision, source reference, and **+$9,996.81** change to the subtotal. The recorded subtotal becomes **$19,993.62**. The sample reply is fictional, as are the quantities and row labels.
