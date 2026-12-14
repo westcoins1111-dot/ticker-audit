@@ -1,10 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {NATIVE,OTHER,sampleCsv,parseCsv,decide,observe,usdCents,validMint} from '../engine.mjs';
+import {NATIVE,OTHER,sampleCsv,parseCsv,decide,observe,usdCents,validMint,correctionRecord} from '../engine.mjs';
 import {groundedDraft} from '../writer.mjs';
 const snapshot=JSON.parse(readFileSync(new URL('../example.json',import.meta.url)));
 const sample=parseCsv(sampleCsv);
+test('a correction records the supplied evidence and subtotal change even when the new mint is excluded',()=>{
+  const before=decide(sample[2],snapshot);
+  for(const mint of [NATIVE,OTHER]){
+    const after=decide({...sample[2],mint},snapshot);
+    const c=correctionRecord(before,after,snapshot,snapshot,'sample reply','recorded');
+    assert.equal(c.before.mint,null);assert.equal(c.before.decision,'missing');
+    assert.equal(c.after.mint,mint);assert.equal(c.after.decision,after.code);
+    assert.equal(c.deltaCents,mint===NATIVE?999681:0);
+    assert.equal(c.sourceReference,'sample reply');assert.ok(c.mintEvidence.includes(mint));
+  }
+});
 test('observed case, DEX indication and isolated recheck',()=>{
   const r=sample.map(row=>decide(row,snapshot));
   assert.deepEqual(r.map(x=>x.code),['included','excluded','missing']);

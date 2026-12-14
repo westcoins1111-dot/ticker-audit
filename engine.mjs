@@ -85,6 +85,23 @@ export const sources={
 };
 export const quoteUrl=mint=>'https://api.coingecko.com/api/v3/simple/token_price/solana?contract_addresses='+encodeURIComponent(mint)+'&vs_currencies=usd&include_last_updated_at=true';
 export const dexUrl=mint=>'https://api.geckoterminal.com/api/v2/networks/solana/tokens/'+encodeURIComponent(mint);
+
+export function correctionRecord(before, after, previousEvidence, evidence, sourceReference, mode) {
+  const state = (result, observation) => ({
+    mint: result.mint || null,
+    decision: result.code,
+    includedCents: result.cents ?? 0,
+    reason: result.reason,
+    observedAt: observation.observedAt,
+  });
+  return {
+    line: after.id, row: after.row, mode, sourceReference: sourceReference || null,
+    before: state(before, previousEvidence), after: state(after, evidence),
+    deltaCents: (after.cents ?? 0) - (before.cents ?? 0),
+    mintEvidence: 'https://explorer.solana.com/address/' + encodeURIComponent(after.mint),
+    quoteSource: after.steps.includes('CoinGecko contract quote') ? quoteUrl(after.mint) : null,
+  };
+}
 async function request(url,options) {
   const response=await fetch(url,{...options,signal:AbortSignal.timeout(9000)});
   if(!response.ok)throw Error('HTTP '+response.status);

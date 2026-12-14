@@ -1,4 +1,4 @@
-import {NATIVE,sampleCsv,parseCsv,decide,observe,labels,validMint,sources,quoteUrl,dexUrl} from './engine.mjs';
+import {NATIVE,sampleCsv,parseCsv,decide,observe,labels,validMint,sources,quoteUrl,dexUrl,correctionRecord} from './engine.mjs';
 import {brief,promptFor} from './writer.mjs';
 
 const $=id=>document.getElementById(id);
@@ -52,14 +52,25 @@ function renderCase(){
   if(r.code==='missing'||(r.code==='held'&&(!validMint(r.mint)||!e.mints.some(x=>x.mint===r.mint)))){
     const f=el('form','','request'), label=el('label','Mint address from source');label.htmlFor='reply';
     const input=el('input');input.id='reply';input.autocomplete='off';input.spellcheck=false;input.placeholder='Solana mint address';
+    const referenceLabel=el('label','Source reference (optional)');referenceLabel.htmlFor='sourceReference';
+    const reference=el('input');reference.id='sourceReference';reference.maxLength=240;reference.placeholder='Document or email reference';
     const actions=el('div','','actions'), submit=el('button','Recheck line','primary');submit.type='submit';actions.append(submit);
-    if(usingSample&&r.id===3){const sample=el('button','Use sample reply','link');sample.type='button';sample.onclick=()=>{input.value=NATIVE;input.focus();};actions.append(sample);}
+    if(usingSample&&r.id===3){const sample=el('button','Use sample reply','link');sample.type='button';sample.onclick=()=>{input.value=NATIVE;reference.value='Fictional treasury reply for line 3';input.focus();};actions.append(sample);}
     const msg=el('p','','sub');msg.setAttribute('role','status');
     if(usingSample&&r.id===3)msg.textContent='Sample reply uses a fictional source record.';
-    f.append(label,input,actions,msg);f.onsubmit=async ev=>{ev.preventDefault();if(busy)return;
+    f.append(label,input,referenceLabel,reference,actions,msg);f.onsubmit=async ev=>{ev.preventDefault();if(busy)return;
       const address=input.value.trim();if(!validMint(address)){msg.textContent='Enter a valid 32-byte Solana address.';return;}
-      await recheck(selected,address);
+      await recheck(selected,address,reference.value.trim());
     };box.append(f);
+  }
+  const receipt=trail.findLast(item=>item.correction?.line===r.id);
+  if(receipt){
+    const c=receipt.correction, panel=el('section','','correction-receipt');
+    panel.append(el('h3','Correction receipt'),el('p',labels[c.before.decision]+' → '+labels[c.after.decision]),
+      el('strong',(c.deltaCents>0?'+':'')+usd(c.deltaCents)+' in subtotal'),
+      el('p',(c.before.mint||'No mint supplied')+' → '+c.after.mint,'addr'),
+      el('p',c.sourceReference||'Source reference omitted'),el('small',time(receipt.at)+' · '+c.mode+' evidence'));
+    box.append(panel);
   }
   if(r.cents!==null)box.append(el('p','Included value · '+usd(r.cents)));
   if(r.dexEstimate!==null)box.append(el('p','Indicative DEX value · '+r.dexEstimate.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4})+' (excluded from subtotal)'));
@@ -80,20 +91,27 @@ function renderCase(){
   }
   add('Observation · '+time(e.observedAt));details.append(heading,list);box.append(details);
 }
-async function recheck(i,mint){
+async function recheck(i,mint,sourceReference){
   setBusy(true);invalidateWriter();
   try{
     const newRow={...rows[i],mint};
     const e=mode==='recorded'?snapshot:await observe([newRow],t=>event(t,'Source line '+newRow.id));
-    rows[i]=newRow;evidence[i]=e;results[i]=decide(newRow,e);
-    event('Rechecked line '+newRow.id+' · '+labels[results[i].code],'Only this source line was re-evaluated.');
+    const decision=decide(newRow,e);
+    const correction=correctionRecord(results[i],decision,evidence[i],e,sourceReference,mode);
+    rows[i]=newRow;evidence[i]=e;results[i]=decision;
+    const action='Rechecked line '+newRow.id+' · '+labels[decision.code];
+    trail.push({at:new Date().toISOString(),action,detail:decision.reason,correction});
+    $('activity').textContent=action;
     render();updateNote();
   }finally{setBusy(false);}
 }
-async function start(list,live,sample){
-  invalidateWriter();setBusy(true);$('error').hidden=true;trail.length=0;
+async function start(list,live,sample,continueCase=false){
+  invalidateWriter();setBusy(true);$('error').hidden=true;
+  const nextEvents=[];
   try{
-    const e=live?await observe(list,t=>event(t,'Provider lookup')):snapshot;
+    const e=live?await observe(list,t=>{nextEvents.push({at:new Date().toISOString(),action:t,detail:'Provider lookup'});$('activity').textContent=t;}):snapshot;
+    if(!continueCase)trail.length=0;
+    trail.push(...nextEvents);
     rows=list;usingSample=sample;mode=live?'live':'recorded';evidence=list.map(()=>e);
     results=rows.map(r=>decide(r,e));
     selected=Math.max(0,results.findIndex(r=>r.code==='missing'));
@@ -106,7 +124,7 @@ $('import').onclick=()=>{$('csv').value=sampleCsv;$('importError').textContent='
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>65000){$('importError').textContent='File exceeds 65 KB.';return;}$('csv').value=await f.text();};
 $('restore').onclick=()=>{$('dialog').close();start(parseCsv(sampleCsv),false,true);};
 $('run').onclick=()=>{try{const list=parseCsv($('csv').value);$('dialog').close();start(list,true,false);}catch(e){$('importError').textContent=e.message;}};
-$('live').onclick=()=>start(rows.map(r=>({...r})),true,usingSample);
+$('live').onclick=()=>start(rows.map(r=>({...r})),true,usingSample,true);
 $('export').onclick=()=>{const observations=[...new Set(evidence)];const report={mode,scope:'Solana native USDC',subtotalCents:results.reduce((a,r)=>a+(r.cents??0),0),rows:results.map((r,i)=>({...r,observation:observations.indexOf(evidence[i])})),observations,trail,correction:noteData??{kind:'Evidence summary',text:brief(results)}};
   const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='ticker-audit-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('generate').onclick=()=>{

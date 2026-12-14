@@ -8,8 +8,8 @@ A treasury CSV says “USDC” three times. One token is Circle’s native Solan
 
 1. Open the reviewer. The recorded case has one included balance, one excluded mint and one source request. Its native USDC subtotal is **$9,996.81**.
 2. Select **Imported allocation**. The alternate mint’s indicative DEX value is about **$0.04** for the illustrative 10,000 tokens. Expand **Evidence and agent actions** for source URLs.
-3. Select **Unlabeled deposit**. Choose **Use sample reply** and **Recheck line**. Only this line changes. The recorded subtotal becomes **$19,993.62**. The sample reply is fictional, as are the quantities and row labels.
-4. Choose **Export evidence** for row decisions, observations, timestamps, the action trail and the correction note. Choose **Import CSV** to review a new batch using live sources. Use **Run live audit** for a fresh observation. Prices may differ from the saved case.
+3. Select **Unlabeled deposit**. Choose **Use sample reply** and **Recheck line**. The correction receipt records the original and supplied mint, decision, source reference, and **+$9,996.81** change to the subtotal. The recorded subtotal becomes **$19,993.62**. The sample reply is fictional, as are the quantities and row labels.
+4. Choose **Export evidence** for row decisions, observations, timestamps, the action trail and the correction note. Each recheck event contains a before-and-after record, the evidence timestamps and source links. A fresh live audit in the same case retains its correction history. Choose **Import CSV** to review a new batch using live sources. Use **Run live audit** for a fresh observation. Prices may differ from the saved case.
 
 ![Recorded treasury review](docs/review.png)
 ![Alternate mint and evidence links](docs/collision.png)
